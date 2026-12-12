@@ -1,0 +1,21 @@
+name: bitcraze-subpage-test
+services:
+  subpage:
+    build:
+      context: ../..
+      dockerfile: frontend/bitcraze/Dockerfile
+    image: bitcraze-subpage:1.0.0-beta.1
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      APP_PORT: "3010"
+      REMNAWAVE_PANEL_URL: "${REMNAWAVE_PANEL_URL:?Set REMNAWAVE_PANEL_URL in .env}"
+      REMNAWAVE_API_TOKEN: "${REMNAWAVE_API_TOKEN:?Set REMNAWAVE_API_TOKEN in .env}"
+    ports:
+      - "127.0.0.1:${BITCRAZE_PORT:-3011}:3010"
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

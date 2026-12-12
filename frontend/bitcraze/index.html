@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="@ASSETS@symbol.webp"><title>Моя подписка · BitCraze Network</title>
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="@ASSETS@style.css"><header><div class="pair brand"><img src="@ASSETS@symbol.webp" alt=""><div>BitCraze <span>Network</span></div></div><div class="tools"><a class="plain" href="https://t.me/BitCrazeHelpBot" target="_blank" rel="noopener noreferrer" id="help">Поддержка</a><button class="square" id="theme" aria-label="Сменить тему"></button></div></header>
+<p id="loading" style="text-align:center">Загружаем подписку…</p><main hidden><div class="flip" id="flip"><section class="hero" id="front"><div class="emblem" aria-hidden="true"></div><div id="info"></div><button id="flipButton" hidden aria-label="QR-код подписки" class="square" onclick="flipCard(true)"></button></section>
+<section class="hero reverse" id="reverse" inert>
+<img id="cardQR" alt="QR-код подписки">
+<div><h2>QR-код подписки</h2><small>Отсканируйте код на другом устройстве.</small>
+<div class="tools"><button id="cardCopy" onclick="copyTest(this)">Скопировать ссылку</button><button class="plain" id="returnButton" onclick="flipCard(false)">Назад</button></div><small>Не передавайте ссылку и QR-код другим людям.</small></div>
+</section></div><div id="actions"></div><div class="hint" id="hint"></div><footer>© BitCraze Network <a href="/assets/bitcraze-source.zip?v=@ASSETS@" download>Исходный код</a></footer></main>
+<dialog id="guide" aria-label="Подключение устройства"></dialog>
+<div id="sbpg" data-plan="<%= metaTitle %>" data-panel="<%- panelData %>"></div>
+<script src="@ASSETS@bridge.js"></script><script src="@ASSETS@rules.js"></script><script src="@ASSETS@settings.js"></script><script src="@ASSETS@app.js"></script><script src="@ASSETS@live.js"></script></html>
