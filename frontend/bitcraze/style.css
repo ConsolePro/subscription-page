@@ -42,9 +42,27 @@ body{display:flow-root}
 .slide strong{display:block;color:var(--accent);margin-bottom:14px}
 .slide p{max-width:344px;margin:12px auto 23px;font-size:15px;line-height:1.55}
 .buttons{display:grid;gap:10px;max-width:320px;margin:auto}
-.buttons>*:is(button,a),.picker article button{border-radius:40px;min-height:51px;font-size:15px}
+.buttons>*:is(button,a),.picker article button{border-radius:40px;min-height:51px;font-size:15px;overflow-wrap:anywhere}
 .buttons .next{flex-direction:row-reverse}.buttons svg{width:18px}
 .buttons small{margin:0 auto 4px;line-height:1.45}
+.guideHelp ol{padding-inline-start:24px;color:var(--muted);line-height:1.55}
+.guideHelp li+li{margin-top:9px}
+.guideHelp li b{font-size:inherit;color:var(--ink)}
+.guideHelp h2:focus{outline:none}
+.regionMediaOptions{display:grid;gap:8px}
+.regionMediaOptions [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.regionShots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 14px}
+.regionShot{padding:0;min-width:0;overflow:hidden;border-radius:8px}
+.regionShot img{display:block;width:100%;height:auto;color:var(--muted);font-size:12px}
+.regionShot[aria-expanded=true]{grid-column:1/-1;width:min(100%,290px);justify-self:center}
+#regionVideo{display:block;width:min(100%,300px);max-height:58dvh;aspect-ratio:9/16;border-radius:12px;background:#090d16;margin:14px auto}
+.tvImport{display:grid;gap:10px}
+.tvImport label{font-weight:700}
+.tvImport input{min-width:0;width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:13px;background:var(--soft);color:var(--ink);font:inherit;text-align:center;text-transform:uppercase}
+.tvImport input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tvImport button{min-height:51px;border-radius:40px}
+.buttons button:disabled{opacity:.6;cursor:default}
+.buttons [role=status]:empty,.happLinkStatus:empty{display:none}
 .pulse{height:170px;position:relative;display:grid;place-items:center;margin-bottom:12px;isolation:isolate}
 .pulse:before,.pulse:after{content:'';position:absolute;border-radius:50%;width:114px;height:114px;border:1px solid #718dff45;box-shadow:0 0 0 17px var(--bg),0 0 0 18px #718dff2d,0 0 0 35px var(--bg),0 0 0 36px #718dff18;z-index:-1;animation:breathe 3s ease-in-out infinite alternate}
 .pulse:after{width:82px;height:82px;box-shadow:none;background:radial-gradient(#6f89ff39,transparent);animation-delay:-1.3s}

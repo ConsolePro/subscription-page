@@ -47,9 +47,10 @@ try{
  let entry=binary
  // The production build embeds /opt/app/frontend. Only relocate that path for host tests.
  if(!process.argv.includes('--container')){
-  symlinkSync(file('../../backend/dist/node_modules'),temp+'/node_modules','dir')
+  symlinkSync(file('../../backend/dist/node_modules'),temp+'/node_modules',process.platform==='win32'?'junction':'dir')
   entry=temp+'/main.cjs'
-  writeFileSync(entry,readFileSync(binary,'utf8').replaceAll('/opt/app/frontend',file('../dist')))
+  const assetsPath=JSON.stringify(file('../dist')).slice(1,-1)
+  writeFileSync(entry,readFileSync(binary,'utf8').replaceAll('/opt/app/frontend',()=>assetsPath))
  }else assert.equal(realpathSync('/opt/app/frontend'),realpathSync(file('../dist')))
  const request=(url,options={})=>fetch(url,{headers:{'x-forwarded-proto':'https','x-forwarded-for':'192.0.2.1',...options.headers}})
  panel.listen(0,'127.0.0.1');await once(panel,'listening')

@@ -1,14 +1,135 @@
 const platformKeys={Windows:'windows',iOS:'ios',Android:'android',macOS:'macos',Linux:'linux','Apple TV':'appleTV','Android TV':'androidTV'}
-let sample='', qrData='', clientButtons={},sharing=false
+let sample='', clientButtons={},sharing=false
+let happLinkRequest, tvSending=false
 
-function importProfile(){
- const b=clientButtons[device],msg=$('msg')
- if(!b){msg.textContent='Для этой платформы в панели не задан импорт.';return}
+function getHappLink(){
+ happLinkRequest ??= Bridge.encryptHappLink(sample).catch(error=>{
+  happLinkRequest=undefined
+  throw error
+ })
+ return happLinkRequest
+}
+
+async function importProfile(button){
+ const configured=clientButtons[device],msg=$('msg')
+ if(device==='Linux'&&!configured){msg.textContent='Для FlClashX в панели не задан импорт.';return}
+
+ button.disabled=true
+ msg.textContent=''
  try{
-  const uri=Bridge.formatLink(b.link,sample,current.username)
-  if(!/^(happ|flclashx):\/\//i.test(uri)||/unknown|\{\{|[\r\n]/.test(uri))throw Error()
-  window.location.assign(uri)
- }catch{msg.textContent='Не удалось сформировать ссылку. Обратитесь в поддержку.'}
+  if(device==='Linux'){
+   const uri=Bridge.formatLink(configured.link,sample,current.username)
+   if(!/^flclashx:\/\//i.test(uri)||/unknown|\{\{|[\r\n]/.test(uri))throw new Error('Invalid FlClashX link')
+   window.location.assign(uri)
+   return
+  }
+  if(configured&&/\{\{HAPP_CRYPT[34]_LINK\}\}/.test(configured.link)){
+   const uri=Bridge.formatLink(configured.link,sample,current.username)
+   if(Bridge.isHappCryptoLink(uri)){
+    window.location.assign(uri)
+    return
+   }
+  }
+
+  const openHapp=$('openHapp')
+  msg.textContent='Готовим зашифрованную ссылку…'
+  const link=await getHappLink()
+  if(!guide.open||!button.isConnected)return
+  openHapp.href=link
+  openHapp.hidden=false
+  button.hidden=true
+  msg.textContent=''
+  openHapp.focus()
+ }catch{
+  msg.textContent='Не удалось подготовить ссылку. Попробуйте ещё раз.'
+ }finally{
+  button.disabled=false
+ }
+}
+
+async function useHappLink(button,msg,useLink){
+ if(!sharing||button.disabled)return
+ button.disabled=true
+ msg.textContent='Готовим зашифрованную ссылку…'
+ try{
+  const link=await getHappLink()
+  if(!button.isConnected||button.closest('dialog')?.open===false)return
+  await useLink(link)
+  msg.textContent=''
+ }catch{
+  msg.textContent='Не удалось подготовить ссылку. Попробуйте ещё раз.'
+ }finally{
+  button.disabled=false
+ }
+}
+
+function openCardQr(button){
+ if(!sharing)return
+ const image=$('cardQR')
+ if(image.hasAttribute('src')){
+  flipCard(true)
+  return
+ }
+ return useHappLink(button,$('cardQrStatus'),link=>{
+  image.src=Bridge.qr(link)
+  if(!guide.open)flipCard(true)
+ })
+}
+
+function showHappQr(button,imageId,statusId){
+ if(!sharing)return
+ const image=$(imageId)
+ if(image.hasAttribute('src')){
+  toggleQr(button,image)
+  return
+ }
+ return useHappLink(button,$(statusId),link=>{
+  image.src=Bridge.qr(link)
+  toggleQr(button,image)
+ })
+}
+
+function copyHappLink(button,statusId){
+ return useHappLink(button,$(statusId),link=>copyLink(button,link))
+}
+
+function shareHappLink(button){
+ return useHappLink(button,$('pickerHappStatus'),async link=>{
+  if(navigator.share){
+   try{await navigator.share({title:'BitCraze Network',text:link});return}
+   catch(error){if(error.name==='AbortError')return}
+  }
+  await copyLink(button,link)
+ })
+}
+
+async function submitTvImport(event){
+ event.preventDefault()
+ const form=event.currentTarget
+ const code=form.elements.namedItem('code').value.trim().toUpperCase()
+ const button=form.querySelector('button')
+ const status=form.querySelector('[role=status]')
+ if(!/^[A-Z0-9]{5}$/.test(code)){
+  status.textContent='Введите пять букв или цифр с экрана телевизора.'
+  return
+ }
+ if(tvSending){
+  status.textContent='Предыдущая отправка ещё выполняется.'
+  return
+ }
+
+ tvSending=true
+ button.disabled=true
+ status.textContent='Отправляем подписку…'
+ try{
+  await Bridge.sendHappLinkToTv(code,await getHappLink())
+  status.textContent='Happ принял запрос. Проверьте, появилась ли подписка на телевизоре.'
+ }catch{
+  status.textContent='Не удалось отправить подписку. Откройте Web Import на телевизоре, проверьте код и попробуйте ещё раз.'
+ }finally{
+  tvSending=false
+  button.disabled=false
+ }
 }
 async function initialize(){
  const panel=$('sbpg')
@@ -22,14 +143,10 @@ async function initialize(){
   if(/^https:\/\//i.test(cfg.brandingSettings?.supportUrl)) $('help').href=cfg.brandingSettings.supportUrl
   sharing=cfg?.baseSettings?.hideGetLinkButton===false
   sample=Bridge.getLink(user.shortUuid)
-  if(sharing){
-   qrData=Bridge.qr(sample)
-   $('cardQR').src=qrData
-   $('flipButton').hidden=false
-  }
+  $('flipButton').hidden=!sharing
   for(const [key,platform] of Object.entries(platformKeys)){
    const app=cfg.platforms?.[platform]?.apps?.find(a=>key==='Linux'?/^flclashx\b/i.test(a.name):/^happ\b/i.test(a.name))
-   const buttons=app?.blocks.flatMap(block=>block.buttons)||[]
+   const buttons=app?.blocks.flatMap(block=>block.buttons??[])||[]
    const imports=buttons.filter(b=>b.type==='subscriptionLink')
    clientButtons[key]=imports.find(b=>/\{\{HAPP_CRYPT[34]_LINK\}\}/.test(b.link))||imports[0]
    const downloads=buttons.filter(b=>b.type==='external'&&/^https:\/\//i.test(b.link)).map(b=>[b.text.ru||b.text.en||app.name,b.link])

@@ -1,11 +1,67 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="@ASSETS@symbol.webp"><title>Моя подписка · BitCraze Network</title>
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="@ASSETS@style.css"><header><div class="pair brand"><img src="@ASSETS@symbol.webp" alt=""><div>BitCraze <span>Network</span></div></div><div class="tools"><a class="plain" href="https://t.me/BitCrazeHelpBot" target="_blank" rel="noopener noreferrer" id="help">Поддержка</a><button class="square" id="theme" aria-label="Сменить тему"></button></div></header>
-<p id="loading" style="text-align:center">Загружаем подписку…</p><main hidden><div class="flip" id="flip"><section class="hero" id="front"><div class="emblem" aria-hidden="true"></div><div id="info"></div><button id="flipButton" hidden aria-label="QR-код подписки" class="square" onclick="flipCard(true)"></button></section>
+<p id="loading" style="text-align:center">Загружаем подписку…</p><main hidden><div class="flip" id="flip"><section class="hero" id="front"><div class="emblem" aria-hidden="true"></div><div id="info"></div><button id="flipButton" hidden aria-label="QR-код подписки для Happ" class="square" onclick="openCardQr(this)"></button></section>
 <section class="hero reverse" id="reverse" inert>
-<img id="cardQR" alt="QR-код подписки">
-<div><h2>QR-код подписки</h2><small>Отсканируйте код на другом устройстве.</small>
-<div class="tools"><button id="cardCopy" onclick="copyTest(this)">Скопировать ссылку</button><button class="plain" id="returnButton" onclick="flipCard(false)">Назад</button></div><small>Не передавайте ссылку и QR-код другим людям.</small></div>
-</section></div><div id="actions"></div><div class="hint" id="hint"></div><footer>© BitCraze Network <a href="/assets/bitcraze-source.zip?v=@ASSETS@" download>Исходный код</a></footer></main>
+<img id="cardQR" alt="QR-код зашифрованной подписки Happ">
+<div><h2>QR-код для Happ</h2><small>Отсканируйте код в Happ на другом устройстве.</small>
+<div class="tools"><button id="cardCopy" onclick="copyHappLink(this,'cardCopyStatus')">Скопировать ссылку</button><button class="plain" id="returnButton" onclick="flipCard(false)">Назад</button></div><small id="cardCopyStatus" class="happLinkStatus" role="status"></small><small>Не передавайте ссылку и QR-код другим людям.</small></div>
+</section></div><small id="cardQrStatus" class="happLinkStatus" role="status"></small><div id="actions"></div><div class="hint" id="hint"></div><footer>© BitCraze Network</footer></main>
 <dialog id="guide" aria-label="Подключение устройства"></dialog>
+<dialog id="guideHelp" class="guideHelp" aria-labelledby="guideHelpTitle">
+ <h2 id="guideHelpTitle" tabindex="-1"></h2>
+ <div id="regionHelp" hidden>
+  <p id="regionMediaNote" hidden>Скриншоты и видео показывают действия на iPhone. Для Mac путь к настройкам аккаунта указан в первом шаге текстовой инструкции.</p>
+  <div id="regionSteps">
+   <ol>
+    <li><span id="regionAccountPath"></span>
+     <div class="regionShots" hidden>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="01-appstore-profile.png" alt="Значок профиля в App Store" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="02-account.png" alt="Имя аккаунта на странице профиля" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="03-country-row.png" alt="Пункт «Страна/регион» в настройках аккаунта" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+     </div>
+    </li>
+    <li>Начните смену страны или региона. Выберите Казахстан или Беларусь и нажмите «Продолжить».
+     <div class="regionShots" hidden>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="04-kazakhstan.png" alt="Казахстан в списке стран и регионов" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="05-continue.png" alt="Кнопка «Продолжить» для подтверждения смены региона" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+     </div>
+    </li>
+    <li>Прочитайте и примите условия Apple.
+     <div class="regionShots" hidden>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="06-terms.png" alt="Кнопка «Принять» на экране с условиями Apple" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+     </div>
+    </li>
+    <li>Укажите адрес и способ оплаты для новой страны. Если Apple предлагает вариант «Нет», его можно выбрать. Сохраните изменения.
+     <div class="regionShots" hidden>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="07-payment-none.png" alt="Способ оплаты и поля адреса для Казахстана" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+     </div>
+    </li>
+    <li>Снова откройте App Store и установите Happ.
+     <div class="regionShots" hidden>
+      <button type="button" class="regionShot" aria-expanded="false" onclick="toggleRegionShot(this)"><img data-src="08-happ-appstore.png" alt="Карточка Happ в App Store" width="576" height="1192" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>
+     </div>
+    </li>
+   </ol>
+   <p>Если смена региона заблокирована, проверьте баланс аккаунта, активные подписки, покупки в ожидании и участие в семейной группе.</p>
+  </div>
+  <div id="regionVideoPanel" hidden>
+   <video id="regionVideo" controls playsinline preload="none" data-src="https://happ.info/media/happ-instrukciya-720x1280-web.mp4" aria-label="Видео о смене региона App Store" onerror="document.getElementById('regionVideoError').hidden=false">Ваш браузер не поддерживает встроенное видео.</video>
+   <p id="regionVideoError" role="status" hidden>Видео не загрузилось. Откройте пошаговую инструкцию со скриншотами.</p>
+  </div>
+  <div class="regionMediaOptions" role="group" aria-label="Формат инструкции">
+   <button id="regionScreensButton" type="button" aria-controls="regionSteps" aria-pressed="false" onclick="setRegionHelpMode('screenshots')">Инструкция со скриншотами</button>
+   <button id="regionVideoButton" type="button" aria-controls="regionVideoPanel" aria-pressed="false" onclick="setRegionHelpMode('video')">Видеоинструкция</button>
+  </div>
+ </div>
+ <div id="tvHelp" hidden>
+  <ol>
+   <li id="tvOpenImport"></li>
+   <li>На экране импорта выберите <b>Web Import</b>. Happ покажет временный код из пяти символов рядом с QR-кодом. Код может содержать латинские буквы и цифры.</li>
+   <li>Вернитесь к форме на этой странице, введите код с телевизора и нажмите <b>Подключить ТВ</b>.</li>
+   <li>Оставьте экран импорта на телевизоре открытым, пока подписка не появится в Happ. Если код перестал работать, заново откройте Web Import и введите новый код.</li>
+  </ol>
+ </div>
+ <form method="dialog"><button id="closeGuideHelp" class="primary wide"></button></form>
+</dialog>
 <div id="sbpg" data-plan="<%= metaTitle %>" data-panel="<%- panelData %>"></div>
 <script src="@ASSETS@bridge.js"></script><script src="@ASSETS@rules.js"></script><script src="@ASSETS@settings.js"></script><script src="@ASSETS@app.js"></script><script src="@ASSETS@live.js"></script></html>

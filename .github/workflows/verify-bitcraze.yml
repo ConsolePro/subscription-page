@@ -1,0 +1,19 @@
+name: Verify BitCraze release
+
+on:
+  push:
+    tags:
+      - 'bitcraze-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check release version
+        run: test "$GITHUB_REF_NAME" = "bitcraze-v$(cat frontend/bitcraze/VERSION)"
+      - name: Build and test BitCraze
+        run: docker build --file frontend/bitcraze/Dockerfile --tag bitcraze-subpage:verify .

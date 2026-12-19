@@ -1,10 +1,11 @@
+# Preserve the Compose project identity when upgrading the beta in place.
 name: bitcraze-subpage-test
 services:
   subpage:
     build:
       context: ../..
       dockerfile: frontend/bitcraze/Dockerfile
-    image: bitcraze-subpage:1.0.0-beta.1
+    image: bitcraze-subpage:1.0.0
     restart: unless-stopped
     init: true
     env_file: .env

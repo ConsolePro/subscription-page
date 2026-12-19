@@ -2,7 +2,9 @@ import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-const fn=runInNewContext(readFileSync(new URL('./rules.js',import.meta.url),'utf8')+';subscriptionState')
+const {subscriptionState:fn,formatTraffic}=runInNewContext(
+ readFileSync(new URL('./rules.js',import.meta.url),'utf8')+';({subscriptionState,formatTraffic})'
+)
 const day=86400000
 for (const [premium,ms,used,status,expected] of [
  [true,4*day,0,'ACTIVE','C'],[true,3*day+1,0,'ACTIVE','C'],
@@ -24,3 +26,16 @@ for (const [title,limit,expected] of [
  ['BitCraze Premium','500',true],['BitCraze Free','0',false],
  ['Subscription','0',true],['Subscription','500',false]
 ])test('plan '+title+' '+limit,()=>assert.equal(classify({trafficLimitBytes:limit},title),expected))
+
+const kibibyte=1024n
+for(const [bytes,expected] of [
+ [0n,'0\u00a0Б'],
+ [1023n,'1\u00a0023\u00a0Б'],
+ [450n*kibibyte,'450\u00a0КБ'],
+ [1536n,'1,5\u00a0КБ'],
+ [3n*kibibyte**2n,'3\u00a0МБ'],
+ [300n*kibibyte**3n,'300\u00a0ГБ'],
+ [kibibyte**4n,'1\u00a0ТБ'],
+ [2n*kibibyte**5n,'2\u00a0ПБ'],
+ [kibibyte**6n,'1\u00a0ЭБ']
+])test('format traffic '+bytes,()=>assert.equal(formatTraffic(bytes),expected))
