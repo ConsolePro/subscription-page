@@ -1,4 +1,4 @@
-# BitCraze Network · 1.0.0
+# BitCraze Network · 1.0.1
 
 Страница подписки для [BitCraze Network](https://t.me/BitCrazeBot) на базе Remnawave Subscription Page 8.0.1. Русский интерфейс, светлая и тёмная темы, пошаговое подключение на семи платформах. BitCraze использует зашифрованные ссылки и QR-коды Happ, включая подключение Android TV и Apple TV по коду. Исходный код распространяется по AGPL-3.0.
 
@@ -10,7 +10,7 @@
 
 
 ```bash
-git clone --depth 1 --branch bitcraze-v1.0.0 https://github.com/ConsolePro/subscription-page.git bitcraze-subpage
+git clone --depth 1 --branch bitcraze-v1.0.1 https://github.com/ConsolePro/subscription-page.git bitcraze-subpage
 cd bitcraze-subpage/frontend/bitcraze
 test -e .env || install -m 600 env.example .env
 nano .env
@@ -21,7 +21,7 @@ docker compose logs --tail=80 subpage
 
 В .env укажите REMNAWAVE_PANEL_URL без /api и REMNAWAVE_API_TOKEN, созданный в панели. Адрес должен быть доступен из контейнера. На другом сервере используйте HTTPS. Не отправляйте токен в Git или переписку. Если для панели требуется дополнительная авторизация прокси, заполните соответствующие поля. Оставьте CUSTOM_SUB_PREFIX пустым для ссылок в корне домена.
 
-Compose собирает образ `bitcraze-subpage:1.0.0` на сервере и запускает тесты при сборке. Приложение слушает `127.0.0.1:3011` по умолчанию. Если нужно изменить порт, задайте `BITCRAZE_PORT` и обновите адрес в прокси. Процесс Node.js работает от пользователя `node`. Журнал обычных запросов содержит метод, статус и размер ответа.
+Compose собирает образ `bitcraze-subpage:1.0.1` на сервере и запускает тесты при сборке. Приложение слушает `127.0.0.1:3011` по умолчанию. Если нужно изменить порт, задайте `BITCRAZE_PORT` и обновите адрес в прокси. Процесс Node.js работает от пользователя `node`. Журнал обычных запросов содержит метод, статус и размер ответа.
 
 ## Проверка
 
@@ -34,16 +34,16 @@ Compose собирает образ `bitcraze-subpage:1.0.0` на сервере
 
 ## Остановка и обновление
 
-Для обновления существующей установки до 1.0.0 выполните из корня её Git-репозитория:
+Для обновления существующей установки до 1.0.1 выполните из корня её Git-репозитория:
 
 ```bash
-git fetch --depth 1 origin tag bitcraze-v1.0.0
-git switch --detach bitcraze-v1.0.0
+git fetch --depth 1 origin tag bitcraze-v1.0.1
+git switch --detach bitcraze-v1.0.1
 cd frontend/bitcraze
 docker compose up -d --build
 docker compose ps
 ```
 
-Compose переиспользует проект предыдущей беты и обновляет её контейнер. Используйте существующий `frontend/bitcraze/.env`. Для остановки сервиса выполните `docker compose down` в том же каталоге.
+Compose переиспользует существующий проект и обновляет его контейнер. Используйте существующий `frontend/bitcraze/.env`. Для остановки сервиса выполните `docker compose down` в том же каталоге.
 
-Исходный код версии доступен по тегу `bitcraze-v1.0.0`. Сборка также создаёт отдельный архив с исходниками. Если добавляете исходники, обновляйте список source-files.json. Он должен содержать только публикуемые файлы. Секреты храните исключительно в .env. Авторские права и условия оригинала указаны в LICENCE.
+Исходный код версии доступен по тегу `bitcraze-v1.0.1`. Сборка также создаёт отдельный архив с исходниками. Если добавляете исходники, обновляйте список source-files.json. Он должен содержать только публикуемые файлы. Секреты храните исключительно в .env. Авторские права и условия оригинала указаны в LICENCE.

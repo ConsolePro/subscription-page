@@ -1,6 +1,8 @@
 const platformKeys={Windows:'windows',iOS:'ios',Android:'android',macOS:'macos',Linux:'linux','Apple TV':'appleTV','Android TV':'androidTV'}
 let sample='', clientButtons={},sharing=false
 let happLinkRequest, tvSending=false
+const happQrImage=$('happQrImage')
+let happQrTrigger
 
 function getHappLink(){
  happLinkRequest ??= Bridge.encryptHappLink(sample).catch(error=>{
@@ -63,29 +65,37 @@ async function useHappLink(button,msg,useLink){
  }
 }
 
-function openCardQr(button){
- if(!sharing)return
- const image=$('cardQR')
- if(image.hasAttribute('src')){
-  flipCard(true)
-  return
+function fitHappQr(){
+ if(!happQrDialog.open||!happQrImage.naturalWidth)return
+ const available=$('happQrFrame').clientWidth
+ const moduleCount=happQrImage.naturalWidth
+ const pixelSize=Math.floor(available/moduleCount)
+ happQrImage.style.width=pixelSize>0?pixelSize*moduleCount+'px':'100%'
+}
+happQrImage.addEventListener('load',fitHappQr)
+window.addEventListener('resize',fitHappQr)
+happQrDialog.addEventListener('close',()=>{
+ if(happQrTrigger?.isConnected&&happQrTrigger.closest('dialog')?.open!==false){
+  happQrTrigger.focus({preventScroll:true})
  }
- return useHappLink(button,$('cardQrStatus'),link=>{
-  image.src=Bridge.qr(link)
-  if(!guide.open)flipCard(true)
- })
+})
+
+function openHappQr(button){
+ if(happQrDialog.open)return
+ happQrTrigger=button
+ happQrDialog.showModal()
+ fitHappQr()
 }
 
-function showHappQr(button,imageId,statusId){
+function showHappQr(button,statusId){
  if(!sharing)return
- const image=$(imageId)
- if(image.hasAttribute('src')){
-  toggleQr(button,image)
+ if(happQrImage.hasAttribute('src')){
+  openHappQr(button)
   return
  }
  return useHappLink(button,$(statusId),link=>{
-  image.src=Bridge.qr(link)
-  toggleQr(button,image)
+  happQrImage.src=Bridge.qr(link)
+  openHappQr(button)
  })
 }
 
@@ -143,7 +153,7 @@ async function initialize(){
   if(/^https:\/\//i.test(cfg.brandingSettings?.supportUrl)) $('help').href=cfg.brandingSettings.supportUrl
   sharing=cfg?.baseSettings?.hideGetLinkButton===false
   sample=Bridge.getLink(user.shortUuid)
-  $('flipButton').hidden=!sharing
+  $('qrButton').hidden=!sharing
   for(const [key,platform] of Object.entries(platformKeys)){
    const app=cfg.platforms?.[platform]?.apps?.find(a=>key==='Linux'?/^flclashx\b/i.test(a.name):/^happ\b/i.test(a.name))
    const buttons=app?.blocks.flatMap(block=>block.buttons??[])||[]

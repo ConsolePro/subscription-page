@@ -24,6 +24,7 @@ const tvGuides={
 }
 const guide=$('guide')
 const guideHelp=$('guideHelp')
+const happQrDialog=$('happQrDialog')
 let current
 const pretty=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(' г.','')
 const dayWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':[2,3,4].includes(n%10)?'дня':'дней'
@@ -54,16 +55,7 @@ function botLink(action,label,glyph){
  return `<a href="https://t.me/BitcrazeBot?start=${action}" target="_blank" rel="noopener noreferrer" class="manage" title="Открыть в Telegram">${icon(glyph)}${label}</a>`
 }
 setInterval(()=>{if(current)render()},60000)
-$('flipButton').innerHTML=icon('QrCode')
-$('returnButton').insertAdjacentHTML('afterbegin',icon('CornerUpLeft'))
-$('cardCopy').insertAdjacentHTML('afterbegin',icon('Copy'))
-function flipCard(back,focus=true){
- if(back&&!sharing)return
- $('flip').classList.toggle('turned',back)
- $('front').inert=back
- $('reverse').inert=!back
- if(focus)$(back?'returnButton':'flipButton').focus({preventScroll:true})
-}
+$('qrButton').innerHTML=icon('QrCode')
 
 async function copyLink(el,link){
  const label=el.innerHTML
@@ -178,6 +170,7 @@ function previous(){
 }
 guide.oncancel=e=>{e.preventDefault();previous()}
 window.onpopstate=()=>{
+ if(happQrDialog.open)happQrDialog.close()
  const state=history.state
  if(!state?.guide){
   if(guideHelp.open)guideHelp.close()
@@ -196,8 +189,7 @@ function deviceScreen(){
  const keys=Object.keys(symbols).sort((a,b)=>Number(b===device)-Number(a===device))
  return `<div class="picker"><p>Выберите платформу</p><div class="choices">${keys.map(k=>`<button onclick="selectDevice('${k}')" aria-pressed="${k===device}">${icon(symbols[k])}${k}${k===device?icon('CircleCheck'):''}</button>`).join('')}</div>
  ${sharing?`<article><h3>Подключить Happ на другом устройстве</h3>
- ${btn('QrCode','QR-код',"showHappQr(this,'pickerQR','pickerHappStatus')")}
- <img id="pickerQR" class="qr" hidden alt="QR-код зашифрованной подписки Happ">
+ ${btn('QrCode','Показать QR-код',"showHappQr(this,'pickerHappStatus')")}
  ${btn('Share2','Поделиться',"shareHappLink(this)",'share')}
  ${btn('Copy','Скопировать ссылку Happ',"copyHappLink(this,'pickerHappStatus')")}
  <small role="status" id="pickerHappStatus" class="happLinkStatus"></small>
@@ -245,7 +237,7 @@ function wizard(step){
   else if(sharing)controls=linux
    ?btn('Copy','Скопировать ссылку FlClashX','copyLink(this,sample)')
    :btn('Copy','Скопировать зашифрованную ссылку',"copyHappLink(this,'happCopyStatus')")
-    +btn('QrCode','QR-код',"showHappQr(this,'quickQR','happCopyStatus')")+'<img id="quickQR" hidden alt="QR-код зашифрованной подписки Happ"><small id="happCopyStatus" role="status"></small>'
+    +btn('QrCode','Показать QR-код',"showHappQr(this,'happCopyStatus')")+'<small id="happCopyStatus" role="status"></small>'
  }
  if(step>0)controls+=btn('ArrowRight',step===4?'Завершить':'Далее',step===4?'leave()':'wizard('+(step+1)+')',step>2?'next primary':'next')
  const ring=`<div class="pulse" style="--pct:${step*25}%"><div class="progressRing"><div>${icon(glyph)}</div></div></div>`
@@ -255,9 +247,4 @@ function wizard(step){
  guide.innerHTML='<div class="journey">'+back+page+'</div>'
  const heading=guide.querySelector('h2')
  heading.tabIndex=-1;heading.focus({preventScroll:true});guide.scrollTop=0
-}
-function toggleQr(el,img){
- img.hidden=!img.hidden
- el.innerHTML=icon('QrCode')+(img.hidden?'QR-код':'Скрыть QR-код')
- if(!img.hidden)img.scrollIntoView({block:'nearest'})
 }

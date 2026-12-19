@@ -1,12 +1,18 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="@ASSETS@symbol.webp"><title>Моя подписка · BitCraze Network</title>
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="@ASSETS@style.css"><header><div class="pair brand"><img src="@ASSETS@symbol.webp" alt=""><div>BitCraze <span>Network</span></div></div><div class="tools"><a class="plain" href="https://t.me/BitCrazeHelpBot" target="_blank" rel="noopener noreferrer" id="help">Поддержка</a><button class="square" id="theme" aria-label="Сменить тему"></button></div></header>
-<p id="loading" style="text-align:center">Загружаем подписку…</p><main hidden><div class="flip" id="flip"><section class="hero" id="front"><div class="emblem" aria-hidden="true"></div><div id="info"></div><button id="flipButton" hidden aria-label="QR-код подписки для Happ" class="square" onclick="openCardQr(this)"></button></section>
-<section class="hero reverse" id="reverse" inert>
-<img id="cardQR" alt="QR-код зашифрованной подписки Happ">
-<div><h2>QR-код для Happ</h2><small>Отсканируйте код в Happ на другом устройстве.</small>
-<div class="tools"><button id="cardCopy" onclick="copyHappLink(this,'cardCopyStatus')">Скопировать ссылку</button><button class="plain" id="returnButton" onclick="flipCard(false)">Назад</button></div><small id="cardCopyStatus" class="happLinkStatus" role="status"></small><small>Не передавайте ссылку и QR-код другим людям.</small></div>
-</section></div><small id="cardQrStatus" class="happLinkStatus" role="status"></small><div id="actions"></div><div class="hint" id="hint"></div><footer>© BitCraze Network</footer></main>
+<p id="loading" style="text-align:center">Загружаем подписку…</p><main hidden><section class="hero" id="front"><div class="emblem" aria-hidden="true"></div><div id="info"></div><button id="qrButton" hidden aria-label="QR-код подписки для Happ" aria-haspopup="dialog" class="square" onclick="showHappQr(this,'cardQrStatus')"></button></section>
+<small id="cardQrStatus" class="happLinkStatus" role="status"></small><div id="actions"></div><div class="hint" id="hint"></div><footer>© BitCraze Network</footer></main>
 <dialog id="guide" aria-label="Подключение устройства"></dialog>
+<dialog id="happQrDialog" aria-labelledby="happQrTitle">
+ <h2 id="happQrTitle" tabindex="-1" autofocus>QR-код для Happ</h2>
+ <div id="happQrFrame"><img id="happQrImage" alt="QR-код зашифрованной подписки Happ"></div>
+ <p>На другом устройстве откройте Happ и выберите «+» → сканер QR-кодов.</p>
+ <div class="happQrActions">
+  <button type="button" onclick="copyHappLink(this,'happQrCopyStatus')">Скопировать зашифрованную ссылку</button>
+  <form method="dialog"><button type="submit" class="primary">Закрыть</button></form>
+ </div>
+ <small id="happQrCopyStatus" class="happLinkStatus" role="status"></small>
+</dialog>
 <dialog id="guideHelp" class="guideHelp" aria-labelledby="guideHelpTitle">
  <h2 id="guideHelpTitle" tabindex="-1"></h2>
  <div id="regionHelp" hidden>

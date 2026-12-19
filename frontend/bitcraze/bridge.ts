@@ -8,7 +8,10 @@ export function getLink(shortUuid:string) {
 }
 export function qr(link:string) {
  if (!isHappCryptoLink(link)) throw new Error('Expected an encrypted Happ subscription link')
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderSVG(link,{border:4}))
+ // One intrinsic SVG pixel per module lets the page display whole-pixel modules at every size.
+ const svg = renderSVG(link,{border:6,pixelSize:1})
+  .replace(/viewBox="0 0 (\d+) (\d+)"/,'$& width="$1" height="$2" shape-rendering="crispEdges"')
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
 }
 export function getConfig(){
  return fetch(APP_CONFIG_ROUTE_LEADING_PATH+'?v='+Date.now(),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(12000)}).then(r=>{

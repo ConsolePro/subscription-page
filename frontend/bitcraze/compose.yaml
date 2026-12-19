@@ -5,7 +5,7 @@ services:
     build:
       context: ../..
       dockerfile: frontend/bitcraze/Dockerfile
-    image: bitcraze-subpage:1.0.0
+    image: bitcraze-subpage:1.0.1
     restart: unless-stopped
     init: true
     env_file: .env
